@@ -1,4 +1,19 @@
+"""Main Streamlit application for CampaignEquity (Week 2 Core Modules)."""
+
+from pathlib import Path
+import sys
+import pandas as pd
+import plotly.express as px
 import streamlit as st
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from core.demo_data import generate_synthetic_demo
+from core.metrics import compute_channel_scorecard, compute_weekly_trends
+from core.validation import read_uploaded_file, validate_and_normalize
+from core.waste_rules import detect_marketing_waste
 
 st.set_page_config(
     page_title="CampaignEquity | Marketing Waste Analyzer",
@@ -7,17 +22,181 @@ st.set_page_config(
 )
 
 st.title("CampaignEquity")
-st.subheader("Small Business Marketing Waste and Customer Acquisition Analyzer")
+st.caption("Small Business Marketing Waste and Customer Acquisition Analyzer | ChiEAC")
 
 st.info(
-    "**Privacy Notice:** Uploaded files are processed strictly in memory for your "
-    "active session only. No customer files are saved to disk, a database, or server logs."
+    "**Privacy Notice:** All uploaded files are processed strictly in memory for your active session "
+    "and are never written to disk, a database, or logs. Personal columns (names, emails, phone numbers, "
+    "street addresses) are automatically blocked and stripped."
 )
 
-st.markdown(
-    """
-    ### Welcome
-    CampaignEquity helps small businesses and community nonprofits identify wasted advertising spend,
-    compare customer acquisition costs across channels, and validate budget shifts with low-cost tests.
-    """
+# Sidebar controls
+st.sidebar.header("1. Data Source")
+data_mode = st.sidebar.radio(
+    "Choose dataset:",
+    ["Use Synthetic Demo Data (Pilsen Bakery)", "Upload Your Own Spreadsheets"],
 )
+
+break_even_cpa = st.sidebar.number_input(
+    "Target Break-Even CPA ($)",
+    min_value=1.0,
+    max_value=5000.0,
+    value=35.0,
+    step=5.0,
+    help="Maximum amount you can afford to spend to acquire one customer.",
+)
+
+campaigns_df = None
+expenses_df = None
+conversions_df = None
+pii_warnings = []
+
+if data_mode == "Use Synthetic Demo Data (Pilsen Bakery)":
+    demo_dir = ROOT_DIR / "data" / "demo"
+    if not (demo_dir / "demo_campaigns.csv").exists():
+        generate_synthetic_demo(str(demo_dir))
+    campaigns_df = pd.read_csv(demo_dir / "demo_campaigns.csv")
+    expenses_df = pd.read_csv(demo_dir / "demo_expenses.csv")
+    conversions_df = pd.read_csv(demo_dir / "demo_conversions.csv")
+    st.sidebar.success("Loaded 12-month demo dataset (5 channels).")
+else:
+    st.sidebar.markdown("Upload `.csv` or `.xlsx` files (max 10 MB each):")
+    up_campaigns = st.sidebar.file_uploader("Campaigns File (Required)", type=["csv", "xlsx"])
+    up_expenses = st.sidebar.file_uploader("Offline Expenses File (Optional)", type=["csv", "xlsx"])
+    up_conversions = st.sidebar.file_uploader("Conversions File (Optional)", type=["csv", "xlsx"])
+
+    if up_campaigns is not None:
+        try:
+            raw_c = read_uploaded_file(up_campaigns)
+            campaigns_df, dropped_c = validate_and_normalize(raw_c, "campaigns")
+            if dropped_c:
+                pii_warnings.append(f"Stripped personal columns from Campaigns: {', '.join(dropped_c)}")
+
+            if up_expenses is not None:
+                raw_e = read_uploaded_file(up_expenses)
+                expenses_df, dropped_e = validate_and_normalize(raw_e, "expenses")
+                if dropped_e:
+                    pii_warnings.append(f"Stripped personal columns from Expenses: {', '.join(dropped_e)}")
+
+            if up_conversions is not None:
+                raw_conv = read_uploaded_file(up_conversions)
+                conversions_df, dropped_conv = validate_and_normalize(raw_conv, "conversions")
+                if dropped_conv:
+                    pii_warnings.append(f"Stripped personal columns from Conversions: {', '.join(dropped_conv)}")
+        except ValueError as err:
+            st.error(f"Upload Validation Error: {err}")
+            st.stop()
+
+for warn in pii_warnings:
+    st.warning(f"Privacy Guardrail Triggered: {warn}")
+
+if campaigns_df is None:
+    st.markdown(
+        """
+        ### Getting Started
+        1. Select **Use Synthetic Demo Data** in the left sidebar to explore the analyzer immediately, **or**
+        2. Upload your **Campaigns** spreadsheet (`.csv` or `.xlsx`) exported from Meta Ads, Google Ads, or our standard templates.
+        """
+    )
+    st.stop()
+
+# Compute DuckDB Scorecard & Waste Rules
+scorecard_df = compute_channel_scorecard(campaigns_df, expenses_df, conversions_df)
+waste_findings = detect_marketing_waste(scorecard_df, campaigns_df, break_even_cpa=break_even_cpa)
+
+# Top KPI summary
+total_spend = scorecard_df["spend"].sum()
+total_conv = scorecard_df["conversions"].sum()
+blended_cpa = (total_spend / total_conv) if total_conv > 0 else 0.0
+total_rev = scorecard_df["revenue"].sum()
+blended_roas = (total_rev / total_spend) if total_spend > 0 else 0.0
+
+col1, col2, col3, col4 = st.columns(4)
+col1.metric("Total Marketing Spend", f"${total_spend:,.2f}")
+col2.metric("Total Conversions", f"{int(total_conv):,}")
+col3.metric("Blended CPA", f"${blended_cpa:,.2f}")
+col4.metric("Blended ROAS", f"{blended_roas:.2f}x")
+
+st.divider()
+
+# Module 2: Channel Scorecard
+st.header("Channel Scorecard")
+st.markdown("True customer acquisition cost and return across online and offline channels (powered by DuckDB SQL).")
+
+st.dataframe(
+    scorecard_df.style.format(
+        {
+            "spend": "${:,.2f}",
+            "revenue": "${:,.2f}",
+            "ctr_pct": "{:.2f}%",
+            "cpc": "${:,.2f}",
+            "cvr_pct": "{:.2f}%",
+            "cpa": "${:,.2f}",
+            "cost_per_new_customer": "${:,.2f}",
+            "roas": "{:.2f}x",
+        },
+        na_rep="N/A",
+    ),
+    use_container_width=True,
+)
+
+chart_col1, chart_col2 = st.columns(2)
+with chart_col1:
+    fig_spend = px.bar(
+        scorecard_df,
+        x="channel",
+        y="spend",
+        color="channel",
+        title="Total Spend by Channel ($)",
+        text_auto=".2s",
+    )
+    fig_spend.update_layout(showlegend=False)
+    st.plotly_chart(fig_spend, use_container_width=True)
+
+with chart_col2:
+    valid_cpa = scorecard_df.dropna(subset=["cpa"])
+    fig_cpa = px.bar(
+        valid_cpa,
+        x="channel",
+        y="cpa",
+        color="channel",
+        title="Cost Per Acquisition (CPA) by Channel ($)",
+        text_auto=".2f",
+    )
+    fig_cpa.add_hline(
+        y=break_even_cpa,
+        line_dash="dash",
+        line_color="red",
+        annotation_text=f"Break-Even CPA (${break_even_cpa:.0f})",
+    )
+    fig_cpa.update_layout(showlegend=False)
+    st.plotly_chart(fig_cpa, use_container_width=True)
+
+with st.expander("View Weekly Spend & CPA Trends"):
+    trends_df = compute_weekly_trends(campaigns_df)
+    fig_trend = px.line(
+        trends_df,
+        x="week_start",
+        y="spend",
+        color="channel",
+        title="Weekly Spend by Channel ($)",
+    )
+    st.plotly_chart(fig_trend, use_container_width=True)
+
+st.divider()
+
+# Module 3: Waste Finder
+st.header("Waste Finder")
+st.markdown("Automated rules-based flags highlighting underperforming spend and diminishing returns.")
+
+if not waste_findings:
+    st.success("No major marketing waste flags triggered under your current break-even CPA threshold.")
+else:
+    for item in waste_findings:
+        badge = "🔴" if item["severity"] == "High" else "🟠"
+        with st.container(border=True):
+            st.markdown(
+                f"### {badge} {item['rule']} — **{item['target']}** "
+                f"(Estimated Waste / At-Risk Spend: **{item['wasted_spend_est']}**)"
+            )
+            st.write(item["reason"])
