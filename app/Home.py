@@ -1,4 +1,4 @@
-"""Main Streamlit application for CampaignEquity (Week 2 Core Modules)."""
+"""Main Streamlit application for CampaignEquity (Week 1 & Week 2 Complete)."""
 
 from pathlib import Path
 import sys
@@ -10,8 +10,8 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from core.demo_data import generate_synthetic_demo
-from core.metrics import compute_channel_scorecard, compute_weekly_trends
+from core.demo_data import generate_bakery_demo, generate_nonprofit_demo
+from core.metrics import compute_campaign_scorecard, compute_channel_scorecard, compute_weekly_trends
 from core.validation import read_uploaded_file, validate_and_normalize
 from core.waste_rules import detect_marketing_waste
 
@@ -34,7 +34,11 @@ st.info(
 st.sidebar.header("1. Data Source")
 data_mode = st.sidebar.radio(
     "Choose dataset:",
-    ["Use Synthetic Demo Data (Pilsen Bakery)", "Upload Your Own Spreadsheets"],
+    [
+        "Demo 1: Pilsen Bakery (12 Months)",
+        "Demo 2: Youth Arts Nonprofit (12 Months)",
+        "Upload Your Own Spreadsheets",
+    ],
 )
 
 break_even_cpa = st.sidebar.number_input(
@@ -43,27 +47,41 @@ break_even_cpa = st.sidebar.number_input(
     max_value=5000.0,
     value=35.0,
     step=5.0,
-    help="Maximum amount you can afford to spend to acquire one customer.",
+    help="Maximum amount you can afford to spend to acquire one customer or signup.",
 )
 
 campaigns_df = None
 expenses_df = None
 conversions_df = None
+survey_df = None
 pii_warnings = []
 
-if data_mode == "Use Synthetic Demo Data (Pilsen Bakery)":
-    demo_dir = ROOT_DIR / "data" / "demo"
+if data_mode == "Demo 1: Pilsen Bakery (12 Months)":
+    demo_dir = ROOT_DIR / "data" / "demo" / "bakery"
     if not (demo_dir / "demo_campaigns.csv").exists():
-        generate_synthetic_demo(str(demo_dir))
+        generate_bakery_demo(str(demo_dir))
     campaigns_df = pd.read_csv(demo_dir / "demo_campaigns.csv")
     expenses_df = pd.read_csv(demo_dir / "demo_expenses.csv")
     conversions_df = pd.read_csv(demo_dir / "demo_conversions.csv")
-    st.sidebar.success("Loaded 12-month demo dataset (5 channels).")
+    survey_df = pd.read_csv(demo_dir / "demo_survey.csv")
+    st.sidebar.success("Loaded Pilsen Bakery demo dataset (5 channels, 4 tables).")
+
+elif data_mode == "Demo 2: Youth Arts Nonprofit (12 Months)":
+    demo_dir = ROOT_DIR / "data" / "demo" / "nonprofit"
+    if not (demo_dir / "demo_campaigns.csv").exists():
+        generate_nonprofit_demo(str(demo_dir))
+    campaigns_df = pd.read_csv(demo_dir / "demo_campaigns.csv")
+    expenses_df = pd.read_csv(demo_dir / "demo_expenses.csv")
+    conversions_df = pd.read_csv(demo_dir / "demo_conversions.csv")
+    survey_df = pd.read_csv(demo_dir / "demo_survey.csv")
+    st.sidebar.success("Loaded Youth Arts Nonprofit demo dataset (5 channels, 4 tables).")
+
 else:
     st.sidebar.markdown("Upload `.csv` or `.xlsx` files (max 10 MB each):")
-    up_campaigns = st.sidebar.file_uploader("Campaigns File (Required)", type=["csv", "xlsx"])
-    up_expenses = st.sidebar.file_uploader("Offline Expenses File (Optional)", type=["csv", "xlsx"])
-    up_conversions = st.sidebar.file_uploader("Conversions File (Optional)", type=["csv", "xlsx"])
+    up_campaigns = st.sidebar.file_uploader("1. Campaigns File (Required)", type=["csv", "xlsx"])
+    up_expenses = st.sidebar.file_uploader("2. Offline Expenses File (Optional)", type=["csv", "xlsx"])
+    up_conversions = st.sidebar.file_uploader("3. Conversions File (Optional)", type=["csv", "xlsx"])
+    up_survey = st.sidebar.file_uploader("4. Customer Survey File (Optional)", type=["csv", "xlsx"])
 
     if up_campaigns is not None:
         try:
@@ -83,6 +101,12 @@ else:
                 conversions_df, dropped_conv = validate_and_normalize(raw_conv, "conversions")
                 if dropped_conv:
                     pii_warnings.append(f"Stripped personal columns from Conversions: {', '.join(dropped_conv)}")
+
+            if up_survey is not None:
+                raw_surv = read_uploaded_file(up_survey)
+                survey_df, dropped_surv = validate_and_normalize(raw_surv, "survey")
+                if dropped_surv:
+                    pii_warnings.append(f"Stripped personal columns from Survey: {', '.join(dropped_surv)}")
         except ValueError as err:
             st.error(f"Upload Validation Error: {err}")
             st.stop()
@@ -94,14 +118,25 @@ if campaigns_df is None:
     st.markdown(
         """
         ### Getting Started
-        1. Select **Use Synthetic Demo Data** in the left sidebar to explore the analyzer immediately, **or**
-        2. Upload your **Campaigns** spreadsheet (`.csv` or `.xlsx`) exported from Meta Ads, Google Ads, or our standard templates.
+        1. Select **Demo 1 (Pilsen Bakery)** or **Demo 2 (Youth Arts Nonprofit)** in the left sidebar, **or**
+        2. Upload your **Campaigns** spreadsheet (`.csv` or `.xlsx`) along with optional **Expenses**, **Conversions**, and **Survey** files.
         """
     )
     st.stop()
 
-# Compute DuckDB Scorecard & Waste Rules
+# Data Check status bar
+loaded_tables = ["Campaigns"]
+if expenses_df is not None and not expenses_df.empty:
+    loaded_tables.append("Expenses")
+if conversions_df is not None and not conversions_df.empty:
+    loaded_tables.append("Conversions")
+if survey_df is not None and not survey_df.empty:
+    loaded_tables.append(f"Survey ({len(survey_df)} responses validated)")
+st.caption(f"✅ **Data Check Passed:** Active tables in memory — {', '.join(loaded_tables)}.")
+
+# Compute DuckDB Scorecards & Waste Rules
 scorecard_df = compute_channel_scorecard(campaigns_df, expenses_df, conversions_df)
+campaign_scorecard_df = compute_campaign_scorecard(campaigns_df)
 waste_findings = detect_marketing_waste(scorecard_df, campaigns_df, break_even_cpa=break_even_cpa)
 
 # Top KPI summary
@@ -119,9 +154,9 @@ col4.metric("Blended ROAS", f"{blended_roas:.2f}x")
 
 st.divider()
 
-# Module 2: Channel Scorecard
+# Module 2: Channel & Campaign Scorecard
 st.header("Channel Scorecard")
-st.markdown("True customer acquisition cost and return across online and offline channels (powered by DuckDB SQL).")
+st.markdown("Ranked customer acquisition cost and return across online and offline channels (powered by DuckDB SQL).")
 
 st.dataframe(
     scorecard_df.style.format(
@@ -138,7 +173,25 @@ st.dataframe(
         na_rep="N/A",
     ),
     use_container_width=True,
+    hide_index=True,
 )
+
+with st.expander("View Campaign-Level Ranking & Breakdown"):
+    st.dataframe(
+        campaign_scorecard_df.style.format(
+            {
+                "spend": "${:,.2f}",
+                "revenue": "${:,.2f}",
+                "cpc": "${:,.2f}",
+                "cvr_pct": "{:.2f}%",
+                "cpa": "${:,.2f}",
+                "roas": "{:.2f}x",
+            },
+            na_rep="N/A",
+        ),
+        use_container_width=True,
+        hide_index=True,
+    )
 
 chart_col1, chart_col2 = st.columns(2)
 with chart_col1:
@@ -187,7 +240,7 @@ st.divider()
 
 # Module 3: Waste Finder
 st.header("Waste Finder")
-st.markdown("Automated rules-based flags highlighting underperforming spend and diminishing returns.")
+st.markdown("Automated rules-based flags highlighting underperforming spend and campaign inefficiencies.")
 
 if not waste_findings:
     st.success("No major marketing waste flags triggered under your current break-even CPA threshold.")

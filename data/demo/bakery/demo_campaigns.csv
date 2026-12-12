@@ -1,0 +1,266 @@
+date,channel,campaign_name,spend,impressions,clicks,conversions,revenue
+2025-12-01,Google Search,Pilsen Bakery Search,288.35,3670,367,41,1433.92
+2025-12-01,Instagram Boost,Weekend Pastry Boost,299.02,7084,322,7,175.17
+2025-12-01,Facebook Ads,Catering Promo A,169.66,4290,165,3,99.68
+2025-12-01,Facebook Ads,Catering Promo B (Retargeting),69.09,1232,26,1,30.0
+2025-12-01,Email Newsletter,Weekly Specials List,25.0,1200,101,19,742.84
+2025-12-08,Google Search,Pilsen Bakery Search,318.93,6960,464,51,1882.3
+2025-12-08,Instagram Boost,Weekend Pastry Boost,288.25,5712,272,7,205.05
+2025-12-08,Facebook Ads,Catering Promo A,147.56,3128,136,2,68.74
+2025-12-08,Facebook Ads,Catering Promo B (Retargeting),64.91,1398,28,1,30.0
+2025-12-08,Email Newsletter,Weekly Specials List,25.0,1200,68,12,485.94
+2025-12-15,Google Search,Pilsen Bakery Search,288.4,5516,394,36,1331.41
+2025-12-15,Instagram Boost,Weekend Pastry Boost,285.82,5206,274,5,126.3
+2025-12-15,Facebook Ads,Catering Promo A,214.89,4984,178,3,96.89
+2025-12-15,Facebook Ads,Catering Promo B (Retargeting),97.45,1368,34,1,30.0
+2025-12-15,Email Newsletter,Weekly Specials List,25.0,1200,78,17,656.42
+2025-12-22,Google Search,Pilsen Bakery Search,264.12,4545,303,28,1052.36
+2025-12-22,Instagram Boost,Weekend Pastry Boost,313.38,6195,295,7,207.5
+2025-12-22,Facebook Ads,Catering Promo A,191.27,2948,134,1,30.25
+2025-12-22,Facebook Ads,Catering Promo B (Retargeting),66.64,1401,44,1,30.0
+2025-12-22,Email Newsletter,Weekly Specials List,25.0,1200,87,18,753.91
+2025-12-29,Google Search,Pilsen Bakery Search,304.12,4998,357,29,911.16
+2025-12-29,Instagram Boost,Weekend Pastry Boost,322.3,7030,370,5,136.32
+2025-12-29,Facebook Ads,Catering Promo A,185.99,4625,185,4,123.81
+2025-12-29,Facebook Ads,Catering Promo B (Retargeting),96.61,1198,27,1,30.0
+2025-12-29,Email Newsletter,Weekly Specials List,25.0,1200,78,11,356.66
+2026-01-05,Google Search,Pilsen Bakery Search,190.94,2120,212,19,535.62
+2026-01-05,Instagram Boost,Weekend Pastry Boost,326.51,8996,346,7,185.76
+2026-01-05,Facebook Ads,Catering Promo A,187.51,3036,138,1,31.93
+2026-01-05,Facebook Ads,Catering Promo B (Retargeting),80.29,1495,25,1,30.0
+2026-01-05,Email Newsletter,Weekly Specials List,25.0,1200,60,13,481.2
+2026-01-12,Google Search,Pilsen Bakery Search,216.32,3133,241,23,864.65
+2026-01-12,Instagram Boost,Weekend Pastry Boost,324.82,7150,286,5,131.79
+2026-01-12,Facebook Ads,Catering Promo A,210.14,6902,203,6,208.94
+2026-01-12,Facebook Ads,Catering Promo B (Retargeting),62.87,982,31,1,30.0
+2026-01-12,Email Newsletter,Weekly Specials List,25.0,1200,87,12,481.79
+2026-01-19,Google Search,Pilsen Bakery Search,222.35,3936,328,31,1096.94
+2026-01-19,Instagram Boost,Weekend Pastry Boost,334.97,7854,357,6,187.54
+2026-01-19,Facebook Ads,Catering Promo A,191.77,3213,153,2,58.8
+2026-01-19,Facebook Ads,Catering Promo B (Retargeting),63.67,1300,38,1,30.0
+2026-01-19,Email Newsletter,Weekly Specials List,25.0,1200,93,13,440.94
+2026-01-26,Google Search,Pilsen Bakery Search,203.52,3055,235,26,942.01
+2026-01-26,Instagram Boost,Weekend Pastry Boost,352.77,6180,309,6,179.41
+2026-01-26,Facebook Ads,Catering Promo A,200.19,4250,170,4,118.59
+2026-01-26,Facebook Ads,Catering Promo B (Retargeting),68.77,1025,40,1,30.0
+2026-01-26,Email Newsletter,Weekly Specials List,25.0,1200,65,9,289.04
+2026-02-02,Google Search,Pilsen Bakery Search,243.15,4186,322,31,1072.21
+2026-02-02,Instagram Boost,Weekend Pastry Boost,340.33,6156,324,6,148.54
+2026-02-02,Facebook Ads,Catering Promo A,197.85,4991,161,2,61.25
+2026-02-02,Facebook Ads,Catering Promo B (Retargeting),70.3,1396,43,1,30.0
+2026-02-02,Email Newsletter,Weekly Specials List,25.0,1200,89,17,520.73
+2026-02-09,Google Search,Pilsen Bakery Search,184.92,2365,215,18,679.63
+2026-02-09,Instagram Boost,Weekend Pastry Boost,355.63,7236,402,7,181.24
+2026-02-09,Facebook Ads,Catering Promo A,152.29,3597,109,1,30.69
+2026-02-09,Facebook Ads,Catering Promo B (Retargeting),81.49,1275,29,1,30.0
+2026-02-09,Email Newsletter,Weekly Specials List,25.0,1200,100,18,726.65
+2026-02-16,Google Search,Pilsen Bakery Search,234.89,3091,281,30,934.15
+2026-02-16,Instagram Boost,Weekend Pastry Boost,347.74,6820,341,5,134.77
+2026-02-16,Facebook Ads,Catering Promo A,201.05,6468,196,3,94.29
+2026-02-16,Facebook Ads,Catering Promo B (Retargeting),99.95,1268,42,1,30.0
+2026-02-16,Email Newsletter,Weekly Specials List,25.0,1200,105,21,746.15
+2026-02-23,Google Search,Pilsen Bakery Search,214.54,3289,299,32,1063.39
+2026-02-23,Instagram Boost,Weekend Pastry Boost,381.81,11718,434,7,219.4
+2026-02-23,Facebook Ads,Catering Promo A,168.16,3129,149,2,69.73
+2026-02-23,Facebook Ads,Catering Promo B (Retargeting),76.49,1425,30,1,30.0
+2026-02-23,Email Newsletter,Weekly Specials List,25.0,1200,99,16,668.16
+2026-03-02,Google Search,Pilsen Bakery Search,184.5,2695,245,21,785.63
+2026-03-02,Instagram Boost,Weekend Pastry Boost,382.57,9050,362,6,163.79
+2026-03-02,Facebook Ads,Catering Promo A,158.45,4896,153,3,97.68
+2026-03-02,Facebook Ads,Catering Promo B (Retargeting),99.95,1034,30,1,30.0
+2026-03-02,Email Newsletter,Weekly Specials List,25.0,1200,72,11,406.88
+2026-03-09,Google Search,Pilsen Bakery Search,286.82,5538,426,49,1847.65
+2026-03-09,Instagram Boost,Weekend Pastry Boost,368.13,8932,406,6,173.51
+2026-03-09,Facebook Ads,Catering Promo A,185.75,4140,138,3,77.25
+2026-03-09,Facebook Ads,Catering Promo B (Retargeting),93.96,1183,35,1,30.0
+2026-03-09,Email Newsletter,Weekly Specials List,25.0,1200,75,16,620.76
+2026-03-16,Google Search,Pilsen Bakery Search,287.36,4080,408,37,1379.82
+2026-03-16,Instagram Boost,Weekend Pastry Boost,412.27,8010,445,5,146.25
+2026-03-16,Facebook Ads,Catering Promo A,201.61,3969,189,4,134.27
+2026-03-16,Facebook Ads,Catering Promo B (Retargeting),71.04,1148,25,1,30.0
+2026-03-16,Email Newsletter,Weekly Specials List,25.0,1200,82,13,451.27
+2026-03-23,Google Search,Pilsen Bakery Search,180.68,3012,251,29,1031.39
+2026-03-23,Instagram Boost,Weekend Pastry Boost,399.44,8602,391,5,140.87
+2026-03-23,Facebook Ads,Catering Promo A,187.85,4550,182,5,128.94
+2026-03-23,Facebook Ads,Catering Promo B (Retargeting),67.23,1111,30,1,30.0
+2026-03-23,Email Newsletter,Weekly Specials List,25.0,1200,68,13,467.42
+2026-03-30,Google Search,Pilsen Bakery Search,262.25,5370,358,34,1209.08
+2026-03-30,Instagram Boost,Weekend Pastry Boost,393.92,8234,358,6,167.11
+2026-03-30,Facebook Ads,Catering Promo A,143.93,3422,118,2,61.7
+2026-03-30,Facebook Ads,Catering Promo B (Retargeting),88.81,1284,40,1,30.0
+2026-03-30,Email Newsletter,Weekly Specials List,25.0,1200,91,16,596.39
+2026-04-06,Google Search,Pilsen Bakery Search,226.81,3696,264,25,800.59
+2026-04-06,Instagram Boost,Weekend Pastry Boost,430.73,12150,450,5,131.82
+2026-04-06,Facebook Ads,Catering Promo A,147.1,3120,120,3,103.52
+2026-04-06,Facebook Ads,Catering Promo B (Retargeting),86.7,1174,40,1,30.0
+2026-04-06,Email Newsletter,Weekly Specials List,25.0,1200,61,9,336.33
+2026-04-13,Google Search,Pilsen Bakery Search,293.72,4466,406,40,1476.99
+2026-04-13,Instagram Boost,Weekend Pastry Boost,409.32,8520,426,7,181.85
+2026-04-13,Facebook Ads,Catering Promo A,151.16,4896,144,2,60.06
+2026-04-13,Facebook Ads,Catering Promo B (Retargeting),60.49,1233,35,1,30.0
+2026-04-13,Email Newsletter,Weekly Specials List,25.0,1200,100,16,558.79
+2026-04-20,Google Search,Pilsen Bakery Search,267.0,3420,342,27,823.38
+2026-04-20,Instagram Boost,Weekend Pastry Boost,418.67,7020,390,6,169.39
+2026-04-20,Facebook Ads,Catering Promo A,152.95,3108,111,2,56.58
+2026-04-20,Facebook Ads,Catering Promo B (Retargeting),68.87,914,43,1,30.0
+2026-04-20,Email Newsletter,Weekly Specials List,25.0,1200,65,9,285.83
+2026-04-27,Google Search,Pilsen Bakery Search,223.34,3822,294,30,981.87
+2026-04-27,Instagram Boost,Weekend Pastry Boost,425.9,11201,487,5,153.17
+2026-04-27,Facebook Ads,Catering Promo A,159.59,4116,147,1,32.74
+2026-04-27,Facebook Ads,Catering Promo B (Retargeting),64.43,947,40,1,30.0
+2026-04-27,Email Newsletter,Weekly Specials List,25.0,1200,74,15,587.17
+2026-05-04,Google Search,Pilsen Bakery Search,255.84,3528,294,31,1160.62
+2026-05-04,Instagram Boost,Weekend Pastry Boost,461.04,10125,405,5,148.85
+2026-05-04,Facebook Ads,Catering Promo A,207.44,3552,148,3,86.3
+2026-05-04,Facebook Ads,Catering Promo B (Retargeting),66.92,1497,26,1,30.0
+2026-05-04,Email Newsletter,Weekly Specials List,25.0,1200,101,19,737.6
+2026-05-11,Google Search,Pilsen Bakery Search,279.39,5018,386,43,1411.89
+2026-05-11,Instagram Boost,Weekend Pastry Boost,445.45,7840,392,6,145.61
+2026-05-11,Facebook Ads,Catering Promo A,147.54,2886,111,2,62.57
+2026-05-11,Facebook Ads,Catering Promo B (Retargeting),63.61,1160,32,1,30.0
+2026-05-11,Email Newsletter,Weekly Specials List,25.0,1200,96,17,610.28
+2026-05-18,Google Search,Pilsen Bakery Search,285.92,4576,352,39,1361.83
+2026-05-18,Instagram Boost,Weekend Pastry Boost,440.04,10206,378,7,211.81
+2026-05-18,Facebook Ads,Catering Promo A,212.18,4619,149,3,88.53
+2026-05-18,Facebook Ads,Catering Promo B (Retargeting),60.27,1072,40,1,30.0
+2026-05-18,Email Newsletter,Weekly Specials List,25.0,1200,99,18,605.07
+2026-05-25,Google Search,Pilsen Bakery Search,202.36,2728,248,29,992.33
+2026-05-25,Instagram Boost,Weekend Pastry Boost,465.54,13312,512,7,199.4
+2026-05-25,Facebook Ads,Catering Promo A,193.8,5882,173,2,52.13
+2026-05-25,Facebook Ads,Catering Promo B (Retargeting),83.95,1149,36,1,30.0
+2026-05-25,Email Newsletter,Weekly Specials List,25.0,1200,63,12,391.2
+2026-06-01,Google Search,Pilsen Bakery Search,251.61,3864,322,35,1142.61
+2026-06-01,Instagram Boost,Weekend Pastry Boost,465.47,11718,434,7,177.24
+2026-06-01,Facebook Ads,Catering Promo A,166.15,3720,120,1,25.58
+2026-06-01,Facebook Ads,Catering Promo B (Retargeting),80.5,1102,38,0,0.0
+2026-06-01,Email Newsletter,Weekly Specials List,25.0,1200,91,19,789.17
+2026-06-08,Google Search,Pilsen Bakery Search,256.58,5490,366,36,1178.83
+2026-06-08,Instagram Boost,Weekend Pastry Boost,477.95,10649,463,5,140.75
+2026-06-08,Facebook Ads,Catering Promo A,192.84,3975,159,2,67.34
+2026-06-08,Facebook Ads,Catering Promo B (Retargeting),96.92,1024,36,0,0.0
+2026-06-08,Email Newsletter,Weekly Specials List,25.0,1200,86,17,538.33
+2026-06-15,Google Search,Pilsen Bakery Search,202.62,2970,270,22,789.61
+2026-06-15,Instagram Boost,Weekend Pastry Boost,497.81,13416,559,5,135.71
+2026-06-15,Facebook Ads,Catering Promo A,173.57,3770,130,1,29.07
+2026-06-15,Facebook Ads,Catering Promo B (Retargeting),82.96,993,34,0,0.0
+2026-06-15,Email Newsletter,Weekly Specials List,25.0,1200,78,12,465.02
+2026-06-22,Google Search,Pilsen Bakery Search,278.96,5421,417,38,1363.84
+2026-06-22,Instagram Boost,Weekend Pastry Boost,501.97,14375,575,6,187.14
+2026-06-22,Facebook Ads,Catering Promo A,150.19,4352,136,2,68.38
+2026-06-22,Facebook Ads,Catering Promo B (Retargeting),64.17,980,26,0,0.0
+2026-06-22,Email Newsletter,Weekly Specials List,25.0,1200,84,12,464.21
+2026-06-29,Google Search,Pilsen Bakery Search,257.14,4320,288,31,1128.42
+2026-06-29,Instagram Boost,Weekend Pastry Boost,489.07,14378,553,5,138.96
+2026-06-29,Facebook Ads,Catering Promo A,145.62,3264,102,1,30.11
+2026-06-29,Facebook Ads,Catering Promo B (Retargeting),65.1,974,36,0,0.0
+2026-06-29,Email Newsletter,Weekly Specials List,25.0,1200,71,14,579.54
+2026-07-06,Google Search,Pilsen Bakery Search,238.93,3322,302,28,1055.42
+2026-07-06,Instagram Boost,Weekend Pastry Boost,498.55,8960,448,6,191.61
+2026-07-06,Facebook Ads,Catering Promo A,212.45,3320,166,0,0.0
+2026-07-06,Facebook Ads,Catering Promo B (Retargeting),79.83,1292,35,0,0.0
+2026-07-06,Email Newsletter,Weekly Specials List,25.0,1200,71,14,582.98
+2026-07-13,Google Search,Pilsen Bakery Search,250.81,4037,367,38,1399.75
+2026-07-13,Instagram Boost,Weekend Pastry Boost,519.87,14985,555,5,128.45
+2026-07-13,Facebook Ads,Catering Promo A,174.77,3275,131,0,0.0
+2026-07-13,Facebook Ads,Catering Promo B (Retargeting),84.92,1453,44,0,0.0
+2026-07-13,Email Newsletter,Weekly Specials List,25.0,1200,92,18,609.52
+2026-07-20,Google Search,Pilsen Bakery Search,209.32,2490,249,27,833.2
+2026-07-20,Instagram Boost,Weekend Pastry Boost,508.96,9500,500,6,185.71
+2026-07-20,Facebook Ads,Catering Promo A,155.73,3591,133,0,0.0
+2026-07-20,Facebook Ads,Catering Promo B (Retargeting),96.96,1226,33,0,0.0
+2026-07-20,Email Newsletter,Weekly Specials List,25.0,1200,109,15,617.78
+2026-07-27,Google Search,Pilsen Bakery Search,196.14,3094,238,21,680.93
+2026-07-27,Instagram Boost,Weekend Pastry Boost,532.34,11293,491,7,200.73
+2026-07-27,Facebook Ads,Catering Promo A,184.35,3525,141,0,0.0
+2026-07-27,Facebook Ads,Catering Promo B (Retargeting),74.54,989,36,0,0.0
+2026-07-27,Email Newsletter,Weekly Specials List,25.0,1200,90,15,604.77
+2026-08-03,Google Search,Pilsen Bakery Search,293.66,4730,430,50,1511.97
+2026-08-03,Instagram Boost,Weekend Pastry Boost,528.92,9462,498,5,145.32
+2026-08-03,Facebook Ads,Catering Promo A,213.55,4992,156,0,0.0
+2026-08-03,Facebook Ads,Catering Promo B (Retargeting),88.15,1113,36,0,0.0
+2026-08-03,Email Newsletter,Weekly Specials List,25.0,1200,71,10,356.54
+2026-08-10,Google Search,Pilsen Bakery Search,272.18,3080,308,30,905.2
+2026-08-10,Instagram Boost,Weekend Pastry Boost,530.15,10542,502,6,165.85
+2026-08-10,Facebook Ads,Catering Promo A,219.3,5590,215,0,0.0
+2026-08-10,Facebook Ads,Catering Promo B (Retargeting),85.95,1340,32,0,0.0
+2026-08-10,Email Newsletter,Weekly Specials List,25.0,1200,97,14,475.74
+2026-08-17,Google Search,Pilsen Bakery Search,222.37,3320,332,31,929.91
+2026-08-17,Instagram Boost,Weekend Pastry Boost,568.9,12138,578,5,144.34
+2026-08-17,Facebook Ads,Catering Promo A,175.87,5208,168,0,0.0
+2026-08-17,Facebook Ads,Catering Promo B (Retargeting),83.34,1494,29,0,0.0
+2026-08-17,Email Newsletter,Weekly Specials List,25.0,1200,73,10,366.48
+2026-08-24,Google Search,Pilsen Bakery Search,229.65,2937,267,23,832.17
+2026-08-24,Instagram Boost,Weekend Pastry Boost,575.99,12012,546,5,149.09
+2026-08-24,Facebook Ads,Catering Promo A,142.5,3500,140,0,0.0
+2026-08-24,Facebook Ads,Catering Promo B (Retargeting),75.39,1193,40,0,0.0
+2026-08-24,Email Newsletter,Weekly Specials List,25.0,1200,60,12,453.02
+2026-08-31,Google Search,Pilsen Bakery Search,195.42,2910,291,25,748.19
+2026-08-31,Instagram Boost,Weekend Pastry Boost,575.31,13560,565,5,137.18
+2026-08-31,Facebook Ads,Catering Promo A,162.54,3476,158,0,0.0
+2026-08-31,Facebook Ads,Catering Promo B (Retargeting),98.18,1386,31,0,0.0
+2026-08-31,Email Newsletter,Weekly Specials List,25.0,1200,102,18,614.9
+2026-09-07,Google Search,Pilsen Bakery Search,216.76,3600,300,24,807.05
+2026-09-07,Instagram Boost,Weekend Pastry Boost,591.88,12840,642,6,173.89
+2026-09-07,Facebook Ads,Catering Promo A,186.43,2970,135,0,0.0
+2026-09-07,Facebook Ads,Catering Promo B (Retargeting),95.34,1166,36,0,0.0
+2026-09-07,Email Newsletter,Weekly Specials List,25.0,1200,78,12,389.22
+2026-09-14,Google Search,Pilsen Bakery Search,315.44,4914,351,33,1174.69
+2026-09-14,Instagram Boost,Weekend Pastry Boost,570.94,11780,589,5,139.73
+2026-09-14,Facebook Ads,Catering Promo A,144.25,3224,104,0,0.0
+2026-09-14,Facebook Ads,Catering Promo B (Retargeting),97.27,1181,33,0,0.0
+2026-09-14,Email Newsletter,Weekly Specials List,25.0,1200,77,14,479.06
+2026-09-21,Google Search,Pilsen Bakery Search,185.88,2230,223,19,692.12
+2026-09-21,Instagram Boost,Weekend Pastry Boost,613.66,11322,629,6,184.67
+2026-09-21,Facebook Ads,Catering Promo A,202.17,3996,148,0,0.0
+2026-09-21,Facebook Ads,Catering Promo B (Retargeting),62.45,1399,25,0,0.0
+2026-09-21,Email Newsletter,Weekly Specials List,25.0,1200,66,13,462.52
+2026-09-28,Google Search,Pilsen Bakery Search,232.92,4816,344,34,988.8
+2026-09-28,Instagram Boost,Weekend Pastry Boost,621.04,16031,697,6,162.06
+2026-09-28,Facebook Ads,Catering Promo A,205.27,5096,196,0,0.0
+2026-09-28,Facebook Ads,Catering Promo B (Retargeting),64.75,1241,28,0,0.0
+2026-09-28,Email Newsletter,Weekly Specials List,25.0,1200,63,11,416.51
+2026-10-05,Google Search,Pilsen Bakery Search,189.28,3016,232,20,561.08
+2026-10-05,Instagram Boost,Weekend Pastry Boost,594.67,11120,556,6,178.81
+2026-10-05,Facebook Ads,Catering Promo A,166.34,2816,128,0,0.0
+2026-10-05,Facebook Ads,Catering Promo B (Retargeting),67.33,1167,28,0,0.0
+2026-10-05,Email Newsletter,Weekly Specials List,25.0,1200,67,9,339.14
+2026-10-12,Google Search,Pilsen Bakery Search,259.11,3600,300,30,874.03
+2026-10-12,Instagram Boost,Weekend Pastry Boost,609.96,13222,601,6,187.58
+2026-10-12,Facebook Ads,Catering Promo A,205.48,3297,157,0,0.0
+2026-10-12,Facebook Ads,Catering Promo B (Retargeting),76.83,1301,41,0,0.0
+2026-10-12,Email Newsletter,Weekly Specials List,25.0,1200,88,16,514.04
+2026-10-19,Google Search,Pilsen Bakery Search,225.94,3996,333,33,1079.78
+2026-10-19,Instagram Boost,Weekend Pastry Boost,630.58,13314,634,5,154.77
+2026-10-19,Facebook Ads,Catering Promo A,174.61,3960,132,0,0.0
+2026-10-19,Facebook Ads,Catering Promo B (Retargeting),95.25,930,44,0,0.0
+2026-10-19,Email Newsletter,Weekly Specials List,25.0,1200,95,15,486.81
+2026-10-26,Google Search,Pilsen Bakery Search,298.7,3960,330,32,1047.05
+2026-10-26,Instagram Boost,Weekend Pastry Boost,635.96,18590,715,5,143.17
+2026-10-26,Facebook Ads,Catering Promo A,201.84,2860,143,0,0.0
+2026-10-26,Facebook Ads,Catering Promo B (Retargeting),83.55,1245,40,0,0.0
+2026-10-26,Email Newsletter,Weekly Specials List,25.0,1200,67,10,390.25
+2026-11-02,Google Search,Pilsen Bakery Search,218.27,3600,240,23,646.88
+2026-11-02,Instagram Boost,Weekend Pastry Boost,645.67,15864,661,5,148.0
+2026-11-02,Facebook Ads,Catering Promo A,144.84,4309,139,0,0.0
+2026-11-02,Facebook Ads,Catering Promo B (Retargeting),70.52,973,39,0,0.0
+2026-11-02,Email Newsletter,Weekly Specials List,25.0,1200,99,16,484.55
+2026-11-09,Google Search,Pilsen Bakery Search,316.78,3850,350,36,1293.3
+2026-11-09,Instagram Boost,Weekend Pastry Boost,651.44,11232,624,5,120.34
+2026-11-09,Facebook Ads,Catering Promo A,147.87,3380,130,0,0.0
+2026-11-09,Facebook Ads,Catering Promo B (Retargeting),87.68,910,30,0,0.0
+2026-11-09,Email Newsletter,Weekly Specials List,25.0,1200,98,20,705.2
+2026-11-16,Google Search,Pilsen Bakery Search,265.21,3580,358,37,1155.06
+2026-11-16,Instagram Boost,Weekend Pastry Boost,643.4,10368,576,5,157.05
+2026-11-16,Facebook Ads,Catering Promo A,188.15,4995,185,0,0.0
+2026-11-16,Facebook Ads,Catering Promo B (Retargeting),87.83,1090,34,0,0.0
+2026-11-16,Email Newsletter,Weekly Specials List,25.0,1200,100,19,754.33
+2026-11-23,Google Search,Pilsen Bakery Search,207.64,3525,235,20,752.39
+2026-11-23,Instagram Boost,Weekend Pastry Boost,657.78,16821,623,6,158.0
+2026-11-23,Facebook Ads,Catering Promo A,157.7,2667,127,0,0.0
+2026-11-23,Facebook Ads,Catering Promo B (Retargeting),75.31,1414,27,0,0.0
+2026-11-23,Email Newsletter,Weekly Specials List,25.0,1200,89,15,480.7
+2026-11-30,Google Search,Pilsen Bakery Search,264.12,4537,349,38,1443.72
+2026-11-30,Instagram Boost,Weekend Pastry Boost,682.35,13908,732,7,221.45
+2026-11-30,Facebook Ads,Catering Promo A,153.24,3752,134,0,0.0
+2026-11-30,Facebook Ads,Catering Promo B (Retargeting),91.92,1459,33,0,0.0
+2026-11-30,Email Newsletter,Weekly Specials List,25.0,1200,95,14,509.8

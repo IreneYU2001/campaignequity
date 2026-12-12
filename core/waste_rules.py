@@ -12,15 +12,13 @@ def detect_marketing_waste(
     """Evaluate channels and campaigns for wasted spend and return plain-English findings."""
     findings: List[Dict[str, str]] = []
 
-    # 1. Channel-level checks
+    # Rule 1 & 2: Channel-level zero conversions & CPA above break-even
     for _, row in scorecard_df.iterrows():
         channel = row["channel"]
         spend = float(row["spend"])
         conversions = int(row["conversions"])
         cpa = row["cpa"]
-        roas = float(row["roas"])
 
-        # Rule A: Spend with zero conversions
         if spend > 0 and conversions == 0:
             findings.append(
                 {
@@ -30,13 +28,12 @@ def detect_marketing_waste(
                     "wasted_spend_est": f"${spend:,.2f}",
                     "reason": (
                         f"You spent ${spend:,.2f} on {channel} with 0 tracked conversions. "
-                        "Pause spending or verify that tracking links are properly connected."
+                        "Pause spending or check that conversion tracking is connected."
                     ),
                 }
             )
             continue
 
-        # Rule B: CPA above break-even threshold
         if pd.notna(cpa) and float(cpa) > break_even_cpa:
             excess_per_conv = float(cpa) - break_even_cpa
             est_waste = excess_per_conv * conversions
@@ -47,39 +44,65 @@ def detect_marketing_waste(
                     "target": channel,
                     "wasted_spend_est": f"${est_waste:,.2f}",
                     "reason": (
-                        f"{channel} costs ${float(cpa):,.2f} per customer, which is above your "
+                        f"{channel} costs ${float(cpa):,.2f} per customer, exceeding your "
                         f"${break_even_cpa:,.2f} break-even target. Roughly ${est_waste:,.2f} "
                         "went toward unprofitable acquisition costs."
                     ),
                 }
             )
 
-        # Rule C: Low ROAS despite high share of spend
-        total_budget = scorecard_df["spend"].sum()
-        spend_share = (spend / total_budget) if total_budget > 0 else 0
-        if spend_share >= 0.30 and roas < 1.2:
-            findings.append(
-                {
-                    "severity": "Medium",
-                    "rule": "Oversaturated High-Spend Channel",
-                    "target": channel,
-                    "wasted_spend_est": f"${spend * 0.25:,.2f}",
-                    "reason": (
-                        f"{channel} consumes {spend_share * 100:.0f}% of your budget (${spend:,.2f}) "
-                        f"but returns only {roas:.2f}x revenue per dollar spent, signaling diminishing returns."
-                    ),
-                }
-            )
-
-    # 2. Recent campaign-level slump (last 4 weeks zero-conversion drain)
-    if not campaigns_df.empty:
+    if campaigns_df is not None and not campaigns_df.empty:
         df_sorted = campaigns_df.sort_values("date")
+
+        # Rule 3: Rising cost with flat conversions (compare first half vs second half of timeline)
+        for channel, grp in df_sorted.groupby("channel"):
+            weekly = grp.groupby("date", as_index=False).agg(spend=("spend", "sum"), conversions=("conversions", "sum"))
+            if len(weekly) >= 6:
+                mid = len(weekly) // 2
+                early_spend = weekly.iloc[:mid]["spend"].mean()
+                late_spend = weekly.iloc[mid:]["spend"].mean()
+                early_conv = weekly.iloc[:mid]["conversions"].mean()
+                late_conv = weekly.iloc[mid:]["conversions"].mean()
+
+                if early_spend > 0 and late_spend >= early_spend * 1.25 and late_conv <= early_conv * 1.05:
+                    extra_spend = (late_spend - early_spend) * len(weekly.iloc[mid:])
+                    findings.append(
+                        {
+                            "severity": "Medium",
+                            "rule": "Rising Cost with Flat Results",
+                            "target": channel,
+                            "wasted_spend_est": f"${max(0.0, extra_spend):,.2f}",
+                            "reason": (
+                                f"Average period spend on {channel} rose by "
+                                f"{((late_spend / early_spend) - 1) * 100:.0f}% (from ${early_spend:,.2f} to "
+                                f"${late_spend:,.2f}), while conversions stayed flat ({early_conv:.1f} vs. {late_conv:.1f})."
+                            ),
+                        }
+                    )
+
+        # Rule 4: Overlapping campaigns inside the same channel
+        for channel, grp in df_sorted.groupby("channel"):
+            active_campaigns = grp[grp["spend"] > 0]["campaign_name"].unique().tolist()
+            if len(active_campaigns) >= 2:
+                overlap_spend = grp[grp["campaign_name"].isin(active_campaigns[1:])]["spend"].sum()
+                findings.append(
+                    {
+                        "severity": "Medium",
+                        "rule": "Potentially Overlapping Campaigns",
+                        "target": f"{channel} ({len(active_campaigns)} concurrent campaigns)",
+                        "wasted_spend_est": f"${overlap_spend * 0.20:,.2f}",
+                        "reason": (
+                            f"{channel} ran {len(active_campaigns)} campaigns concurrently "
+                            f"({', '.join(active_campaigns[:3])}), risking audience self-competition and inflated CPCs."
+                        ),
+                    }
+                )
+
+        # Rule 5: Recent 4-period campaign slump
         recent_dates = sorted(df_sorted["date"].unique())[-4:]
         recent_df = df_sorted[df_sorted["date"].isin(recent_dates)]
-
-        camp_summary = (
-            recent_df.groupby(["channel", "campaign_name"], as_index=False)
-            .agg(recent_spend=("spend", "sum"), recent_conv=("conversions", "sum"))
+        camp_summary = recent_df.groupby(["channel", "campaign_name"], as_index=False).agg(
+            recent_spend=("spend", "sum"), recent_conv=("conversions", "sum")
         )
         for _, crow in camp_summary.iterrows():
             if crow["recent_spend"] >= 100 and crow["recent_conv"] == 0:
@@ -90,7 +113,7 @@ def detect_marketing_waste(
                         "target": f"{crow['channel']} — {crow['campaign_name']}",
                         "wasted_spend_est": f"${crow['recent_spend']:,.2f}",
                         "reason": (
-                            f"In the most recent 4 reporting periods, '{crow['campaign_name']}' "
+                            f"Over the last 4 reporting periods, '{crow['campaign_name']}' "
                             f"spent ${crow['recent_spend']:,.2f} with 0 conversions."
                         ),
                     }
