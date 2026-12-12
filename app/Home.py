@@ -172,7 +172,7 @@ st.dataframe(
         },
         na_rep="N/A",
     ),
-    use_container_width=True,
+    width="stretch",
     hide_index=True,
 )
 
@@ -189,7 +189,7 @@ with st.expander("View Campaign-Level Ranking & Breakdown"):
             },
             na_rep="N/A",
         ),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -204,7 +204,7 @@ with chart_col1:
         text_auto=".2s",
     )
     fig_spend.update_layout(showlegend=False)
-    st.plotly_chart(fig_spend, use_container_width=True)
+    st.plotly_chart(fig_spend, width="stretch")
 
 with chart_col2:
     valid_cpa = scorecard_df.dropna(subset=["cpa"])
@@ -223,7 +223,7 @@ with chart_col2:
         annotation_text=f"Break-Even CPA (${break_even_cpa:.0f})",
     )
     fig_cpa.update_layout(showlegend=False)
-    st.plotly_chart(fig_cpa, use_container_width=True)
+    st.plotly_chart(fig_cpa, width="stretch")
 
 with st.expander("View Weekly Spend & CPA Trends"):
     trends_df = compute_weekly_trends(campaigns_df)
@@ -234,7 +234,7 @@ with st.expander("View Weekly Spend & CPA Trends"):
         color="channel",
         title="Weekly Spend by Channel ($)",
     )
-    st.plotly_chart(fig_trend, use_container_width=True)
+    st.plotly_chart(fig_trend, width="stretch")
 
 st.divider()
 
