@@ -2,6 +2,7 @@
 
 from typing import Dict, List, Tuple
 import pandas as pd
+import numpy as np
 
 MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024  # 10 MB limit
 
@@ -69,7 +70,8 @@ HEADER_MAPPINGS: Dict[str, Dict[str, str]] = {
         "zip_code": "zip",
         "zip code": "zip",
         "postal code": "zip",
-        "nps": "would_return",
+        "would return": "would_return",
+        "postal_code": "zip",
     },
 }
 
@@ -92,9 +94,9 @@ def read_uploaded_file(uploaded_file) -> pd.DataFrame:
 
     filename = uploaded_file.name.lower()
     if filename.endswith(".csv"):
-        df = pd.read_csv(uploaded_file)
+        df = pd.read_csv(uploaded_file, dtype=str)
     elif filename.endswith(".xlsx"):
-        df = pd.read_excel(uploaded_file)
+        df = pd.read_excel(uploaded_file, dtype=str)
     else:
         raise ValueError("Unsupported file format. Please upload a .csv or .xlsx file.")
 
@@ -115,6 +117,40 @@ def strip_pii_columns(df: pd.DataFrame) -> Tuple[pd.DataFrame, List[str]]:
     return cleaned_df, dropped_cols
 
 
+def deduplicate_transactions(df: pd.DataFrame) -> pd.DataFrame:
+    """Remove repeated transactions and reject conflicting IDs."""
+    cleaned = df.copy()
+
+    id_col = "order_or_signup_id"
+    ids = cleaned[id_col].astype("string").str.strip()
+
+    if ids.isna().any() or ids.eq("").any():
+        raise ValueError("Transaction IDs cannot be missing or empty.")
+
+    cleaned[id_col] = ids
+
+    fields = [
+        "order_or_signup_id",
+        "date",
+        "value",
+        "source_reported",
+        "new_or_returning",
+    ]
+
+    if "zip" in cleaned.columns:
+        fields.append("zip")
+
+    cleaned = cleaned.drop_duplicates(subset=fields)
+
+    if cleaned[id_col].duplicated().any():
+        raise ValueError(
+            "Conflicting records share the same transaction ID. "
+            "Please correct the conversion file before continuing."
+        )
+
+    return cleaned.reset_index(drop=True)
+
+
 def validate_and_normalize(df: pd.DataFrame, table_type: str) -> Tuple[pd.DataFrame, List[str]]:
     """Strip PII, normalize headers, validate required columns, and enforce strict numeric/date parsing."""
     if table_type not in REQUIRED_COLUMNS:
@@ -125,6 +161,26 @@ def validate_and_normalize(df: pd.DataFrame, table_type: str) -> Tuple[pd.DataFr
     cleaned_df.columns = [str(c).strip().lower() for c in cleaned_df.columns]
     mapping = HEADER_MAPPINGS.get(table_type, {})
     cleaned_df = cleaned_df.rename(columns=mapping)
+
+    if cleaned_df.columns.duplicated().any():
+        raise ValueError(
+            "Multiple columns map to the same field. "
+            "Please remove duplicate columns."
+        )
+
+    allowed = set(REQUIRED_COLUMNS[table_type])
+    if table_type == "campaigns":
+        allowed.add("revenue")
+    if table_type == "conversions":
+        allowed.add("zip")
+
+    unexpected = [
+        col for col in cleaned_df.columns
+        if col not in allowed
+    ]
+
+    cleaned_df = cleaned_df.drop(columns=unexpected)
+    dropped_pii.extend(unexpected)
 
     missing = [col for col in REQUIRED_COLUMNS[table_type] if col not in cleaned_df.columns]
     if missing:
@@ -141,6 +197,13 @@ def validate_and_normalize(df: pd.DataFrame, table_type: str) -> Tuple[pd.DataFr
     }
     for col in numeric_cols_map.get(table_type, []):
         if col in cleaned_df.columns:
+            if col != "revenue":
+                values = cleaned_df[col].astype("string")
+                if values.isna().any() or values.str.strip().eq("").any():
+                    raise ValueError(
+                        f"Missing numeric values in '{table_type}.{col}'."
+                    )
+
             raw_series = cleaned_df[col].fillna(0).astype(str).str.replace(r"[$,\s]", "", regex=True)
             raw_series = raw_series.replace({"": "0", "nan": "0", "None": "0"})
             parsed = pd.to_numeric(raw_series, errors="coerce")
@@ -148,6 +211,16 @@ def validate_and_normalize(df: pd.DataFrame, table_type: str) -> Tuple[pd.DataFr
                 raise ValueError(f"Invalid non-numeric values detected in '{table_type}.{col}'.")
             if (parsed < 0).any():
                 raise ValueError(f"Negative values are not allowed in '{table_type}.{col}'.")
+            if not np.isfinite(parsed).all():
+                raise ValueError("Numeric values must be finite.")
+
+            if col in {"impressions", "clicks", "conversions", "would_return"}:
+                if (parsed % 1 != 0).any():
+                    raise ValueError(f"Whole numbers required in '{col}'.")
+
+            if col == "would_return" and not parsed.between(1, 5).all():
+                raise ValueError("would_return must be between 1 and 5.")
+
             cleaned_df[col] = parsed
 
     date_col = "response_date" if table_type == "survey" else "date"
@@ -155,5 +228,36 @@ def validate_and_normalize(df: pd.DataFrame, table_type: str) -> Tuple[pd.DataFr
     if parsed_dates.isna().any():
         raise ValueError(f"Invalid date values found in '{table_type}.{date_col}'. Use YYYY-MM-DD format.")
     cleaned_df[date_col] = parsed_dates.dt.strftime("%Y-%m-%d")
+
+    # Detect common personal identifiers inside retained text fields.
+    pii_pattern = (
+        r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+        r"|\b\d{3}-\d{2}-\d{4}\b"
+        r"|(?:\(\d{3}\)|\b\d{3})[ .-]+\d{3}[ .-]+\d{4}\b"
+    )
+
+    for col in cleaned_df.columns:
+        if col in numeric_cols_map.get(table_type, []):
+            continue
+
+        values = cleaned_df[col].astype("string")
+
+        if values.str.contains(pii_pattern, regex=True, na=False).any():
+            raise ValueError(
+                "Possible personal identifiers detected. "
+                "Anonymize the file before uploading."
+            )
+
+    if "zip" in cleaned_df.columns:
+        zips = cleaned_df["zip"].astype("string").str.strip()
+        valid = zips.str.fullmatch(r"[0-9]{5}", na=False)
+
+        if ((zips.notna() & zips.ne("")) & ~valid).any():
+            raise ValueError("ZIP codes must contain five digits.")
+
+        cleaned_df["zip"] = zips
+
+    if table_type == "conversions":
+        cleaned_df = deduplicate_transactions(cleaned_df)
 
     return cleaned_df, dropped_pii

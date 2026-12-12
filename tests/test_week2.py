@@ -40,7 +40,7 @@ def test_survey_validation_and_pii_blocking():
                 "Language": "Spanish",
                 "Age": "25-34",
                 "Zip Code": "60608",
-                "NPS": 5,
+                "Would Return": 5,
                 "Full Name": "Maria Lopez",
             }
         ]

@@ -27,7 +27,7 @@ st.caption("Small Business Marketing Waste and Customer Acquisition Analyzer | C
 st.info(
     "**Privacy Notice:** All uploaded files are processed strictly in memory for your active session "
     "and are never written to disk, a database, or logs. Personal columns (names, emails, phone numbers, "
-    "street addresses) are automatically blocked and stripped."
+    "street addresses) are screened and removed where detected. Automated checks cannot identify every form of personal information. Remove personal identifiers before uploading."
 )
 
 # Sidebar controls
@@ -88,25 +88,25 @@ else:
             raw_c = read_uploaded_file(up_campaigns)
             campaigns_df, dropped_c = validate_and_normalize(raw_c, "campaigns")
             if dropped_c:
-                pii_warnings.append(f"Stripped personal columns from Campaigns: {', '.join(dropped_c)}")
+                pii_warnings.append(f"Removed personal or unsupported columns from Campaigns: {len(dropped_c)} column(s)")
 
             if up_expenses is not None:
                 raw_e = read_uploaded_file(up_expenses)
                 expenses_df, dropped_e = validate_and_normalize(raw_e, "expenses")
                 if dropped_e:
-                    pii_warnings.append(f"Stripped personal columns from Expenses: {', '.join(dropped_e)}")
+                    pii_warnings.append(f"Removed personal or unsupported columns from Expenses: {len(dropped_e)} column(s)")
 
             if up_conversions is not None:
                 raw_conv = read_uploaded_file(up_conversions)
                 conversions_df, dropped_conv = validate_and_normalize(raw_conv, "conversions")
                 if dropped_conv:
-                    pii_warnings.append(f"Stripped personal columns from Conversions: {', '.join(dropped_conv)}")
+                    pii_warnings.append(f"Removed personal or unsupported columns from Conversions: {len(dropped_conv)} column(s)")
 
             if up_survey is not None:
                 raw_surv = read_uploaded_file(up_survey)
                 survey_df, dropped_surv = validate_and_normalize(raw_surv, "survey")
                 if dropped_surv:
-                    pii_warnings.append(f"Stripped personal columns from Survey: {', '.join(dropped_surv)}")
+                    pii_warnings.append(f"Removed personal or unsupported columns from Survey: {len(dropped_surv)} column(s)")
         except ValueError as err:
             st.error(f"Upload Validation Error: {err}")
             st.stop()
@@ -142,20 +142,28 @@ waste_findings = detect_marketing_waste(scorecard_df, campaigns_df, break_even_c
 # Top KPI summary
 total_spend = scorecard_df["spend"].sum()
 total_conv = scorecard_df["conversions"].sum()
-blended_cpa = (total_spend / total_conv) if total_conv > 0 else 0.0
+blended_cpa = (total_spend / total_conv) if total_conv > 0 else None
 total_rev = scorecard_df["revenue"].sum()
-blended_roas = (total_rev / total_spend) if total_spend > 0 else 0.0
+blended_roas = (total_rev / total_spend) if total_spend > 0 else None
 
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("Total Marketing Spend", f"${total_spend:,.2f}")
 col2.metric("Total Conversions", f"{int(total_conv):,}")
-col3.metric("Blended CPA", f"${blended_cpa:,.2f}")
-col4.metric("Blended ROAS", f"{blended_roas:.2f}x")
+col3.metric("Blended CPA", f"${blended_cpa:,.2f}" if blended_cpa is not None else "N/A")
+col4.metric("Blended ROAS", f"{blended_roas:.2f}x" if blended_roas is not None else "N/A")
 
 st.divider()
 
 # Module 2: Channel & Campaign Scorecard
 st.header("Channel Scorecard")
+st.caption(
+    "CPC and CVR use platform-reported campaign data. "
+    "Channel CPA and revenue-to-spend ratios include recorded offline expenses. "
+    "Matching transactions within the marketing reporting period take priority "
+    "over platform-reported conversions. Unmatched channels are excluded. "
+    "New-customer costs use transactions marked as new, not unique customer IDs. "
+    "Reported attribution does not establish causality."
+)
 st.markdown("Ranked customer acquisition cost and return across online and offline channels (powered by DuckDB SQL).")
 
 st.dataframe(
@@ -236,10 +244,41 @@ with st.expander("View Weekly Spend & CPA Trends"):
     )
     st.plotly_chart(fig_trend, width="stretch")
 
+    fig_cpa_trend = px.line(
+        trends_df,
+        x="week_start",
+        y="cpa",
+        color="channel",
+        markers=True,
+        title="Weekly CPA by Channel ($)",
+        labels={
+            "week_start": "Week",
+            "cpa": "CPA ($)",
+            "channel": "Channel",
+        },
+    )
+    fig_cpa_trend.add_hline(
+        y=break_even_cpa,
+        line_dash="dash",
+        line_color="red",
+        annotation_text="Target Break-Even CPA",
+    )
+    st.plotly_chart(fig_cpa_trend, width="stretch")
+
+    st.caption(
+        "Weekly trends use platform-reported campaign data only. "
+        "Offline expenses and separately reported transactions "
+        "are excluded. Weeks with zero conversions have no defined CPA."
+    )
+
 st.divider()
 
 # Module 3: Waste Finder
 st.header("Waste Finder")
+st.caption(
+    "Flags are diagnostic signals, not confirmed financial losses. "
+    "Flagged amounts can overlap and must not be added together."
+)
 st.markdown("Automated rules-based flags highlighting underperforming spend and campaign inefficiencies.")
 
 if not waste_findings:

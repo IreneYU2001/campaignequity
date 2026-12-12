@@ -35,8 +35,9 @@ def detect_marketing_waste(
             continue
 
         if pd.notna(cpa) and float(cpa) > break_even_cpa:
-            excess_per_conv = float(cpa) - break_even_cpa
-            est_waste = excess_per_conv * conversions
+            est_waste = max(
+                0.0, spend - break_even_cpa * conversions
+            )
             findings.append(
                 {
                     "severity": "High",
@@ -46,7 +47,24 @@ def detect_marketing_waste(
                     "reason": (
                         f"{channel} costs ${float(cpa):,.2f} per customer, exceeding your "
                         f"${break_even_cpa:,.2f} break-even target. Roughly ${est_waste:,.2f} "
-                        "went toward unprofitable acquisition costs."
+                        "exceeds the target acquisition budget. This is a benchmark gap, not a confirmed financial loss."
+                    ),
+                }
+            )
+
+        # Near-zero conversion rule
+        if spend >= max(100.0, 3 * break_even_cpa) and 0 < conversions <= 2:
+            findings.append(
+                {
+                    "severity": "Medium",
+                    "rule": "Low-Conversion Spend",
+                    "target": channel,
+                    "wasted_spend_est": f"${spend:,.2f} under review",
+                    "reason": (
+                        f"{channel} recorded only {conversions} conversions "
+                        f"despite spending ${spend:,.2f}. "
+                        "Review tracking, audience targeting, and landing "
+                        "page performance before changing the budget."
                     ),
                 }
             )
@@ -80,23 +98,35 @@ def detect_marketing_waste(
                         }
                     )
 
-        # Rule 4: Overlapping campaigns inside the same channel
+        # Rule 4: Campaigns active during the same reporting period
         for channel, grp in df_sorted.groupby("channel"):
-            active_campaigns = grp[grp["spend"] > 0]["campaign_name"].unique().tolist()
-            if len(active_campaigns) >= 2:
-                overlap_spend = grp[grp["campaign_name"].isin(active_campaigns[1:])]["spend"].sum()
-                findings.append(
-                    {
-                        "severity": "Medium",
-                        "rule": "Potentially Overlapping Campaigns",
-                        "target": f"{channel} ({len(active_campaigns)} concurrent campaigns)",
-                        "wasted_spend_est": f"${overlap_spend * 0.20:,.2f}",
-                        "reason": (
-                            f"{channel} ran {len(active_campaigns)} campaigns concurrently "
-                            f"({', '.join(active_campaigns[:3])}), risking audience self-competition and inflated CPCs."
-                        ),
-                    }
-                )
+            active = grp[grp["spend"] > 0].copy()
+
+            daily_counts = active.groupby("date")["campaign_name"].nunique()
+            overlap_dates = daily_counts[daily_counts >= 2].index
+
+            if len(overlap_dates) == 0:
+                continue
+
+            overlapping = active[active["date"].isin(overlap_dates)]
+            overlap_spend = overlapping["spend"].sum()
+            campaign_count = overlapping["campaign_name"].nunique()
+
+            findings.append(
+                {
+                    "severity": "Medium",
+                    "rule": "Potentially Overlapping Campaigns",
+                    "target": channel,
+                    "wasted_spend_est": f"${overlap_spend:,.2f} under review",
+                    "reason": (
+                        f"{campaign_count} campaigns had concurrent spend "
+                        f"across {len(overlap_dates)} reporting dates. "
+                        "Review audience targeting and campaign objectives "
+                        "for possible duplication. Concurrent spend alone "
+                        "does not prove audience overlap or wasted budget."
+                    ),
+                }
+            )
 
         # Rule 5: Recent 4-period campaign slump
         recent_dates = sorted(df_sorted["date"].unique())[-4:]
