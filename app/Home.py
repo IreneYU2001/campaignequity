@@ -1,4 +1,4 @@
-"""Main Streamlit application for CampaignEquity (Week 1 & Week 2 Complete)."""
+"""Main Streamlit application for CampaignEquity (Weeks 1-3)."""
 
 from pathlib import Path
 import sys
@@ -10,8 +10,10 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from core.audience_gap import compute_attribution_gap, compute_segment_breakdown
 from core.demo_data import generate_bakery_demo, generate_nonprofit_demo
 from core.metrics import compute_campaign_scorecard, compute_channel_scorecard, compute_weekly_trends
+from core.response_curves import fit_channel_response_curves
 from core.validation import read_uploaded_file, validate_and_normalize
 from core.waste_rules import detect_marketing_waste
 
@@ -292,3 +294,147 @@ else:
                 f"(Estimated Waste / At-Risk Spend: **{item['wasted_spend_est']}**)"
             )
             st.write(item["reason"])
+
+st.divider()
+
+# Module 4 (Week 3): Insights — response curves and Audience Gap Finder
+st.header("Insights")
+st.warning(
+    "**Modeled Scenario:** the curves and ranges below are directional "
+    "estimates from past patterns in your own data — not proof of causation "
+    "and not a guarantee of future results. Treat them as scenarios to "
+    "test, not proven results."
+)
+
+st.subheader("Diminishing-Returns Response Curves")
+st.markdown(
+    "Each curve fits conversions = a × log(1 + spend) to a channel's reporting "
+    "periods. A flattening curve means the next dollars buy fewer customers "
+    "than the first dollars did."
+)
+
+curve_fits = fit_channel_response_curves(campaigns_df)
+modeled = [f for f in curve_fits if f["status"] == "ok"]
+not_modeled = [f for f in curve_fits if f["status"] != "ok"]
+
+if modeled:
+    st.caption(
+        "**Modeled Scenario:** marginal conversions and ranges in this table "
+        "are modeled estimates from past weekly correlations at each "
+        "channel's historical average spend — not guaranteed results or "
+        "proof of cause and effect. Test small changes before shifting budget."
+    )
+    summary_rows = []
+    for fit in modeled:
+        lo, hi = fit["predicted_range"]
+        m_lo, m_hi = fit["marginal_range"]
+        summary_rows.append(
+            {
+                "channel": fit["channel"],
+                "periods": fit["n_periods"],
+                "avg_period_spend": fit["avg_period_spend"],
+                "modeled_conversions_at_avg_spend": fit["predicted_at_avg_spend"],
+                "range_low": lo,
+                "range_high": hi,
+                "extra_conversions_per_next_100": fit["marginal_conversions_per_100"],
+                "marginal_range_low": m_lo,
+                "marginal_range_high": m_hi,
+                "fit_r2": fit["r2"],
+                "signal": "low — do not rank" if fit["low_signal"] else "usable",
+            }
+        )
+    st.dataframe(
+        pd.DataFrame(summary_rows).style.format(
+            {
+                "avg_period_spend": "${:,.2f}",
+                "modeled_conversions_at_avg_spend": "{:,.1f}",
+                "range_low": "{:,.1f}",
+                "range_high": "{:,.1f}",
+                "extra_conversions_per_next_100": "{:,.2f}",
+                "marginal_range_low": "{:,.2f}",
+                "marginal_range_high": "{:,.2f}",
+                "fit_r2": "{:.2f}",
+            }
+        ),
+        width="stretch",
+        hide_index=True,
+    )
+    st.caption(
+        "Ranges are the middle 80% of 200 bootstrap refits. Channels marked "
+        "'low — do not rank' (R² below 0.10) explain too little of the ups "
+        "and downs to compare marginal returns; the Week 4 simulator will "
+        "hold their budget rather than reallocate based on a noisy curve."
+    )
+
+    selected_channel = st.selectbox(
+        "View a channel's curve:", [f["channel"] for f in modeled]
+    )
+    selected = next(f for f in modeled if f["channel"] == selected_channel)
+    fig_curve = px.scatter(
+        selected["observed"],
+        x="spend",
+        y="conversions",
+        title=f"{selected_channel}: observed periods and modeled response curve",
+        labels={"spend": "Spend per period ($)", "conversions": "Conversions per period"},
+    )
+    fig_curve.add_scatter(
+        x=selected["curve"]["spend"],
+        y=selected["curve"]["predicted_conversions"],
+        mode="lines",
+        name="Modeled Scenario curve",
+    )
+    st.plotly_chart(fig_curve, width="stretch")
+
+for fit in not_modeled:
+    st.info(f"**{fit['channel']}** is not modeled yet: {fit['reason']}")
+
+st.subheader("Audience Gap Finder")
+if survey_df is None or survey_df.empty:
+    st.info(
+        "Upload a customer survey file (\"How did you hear about us?\") to compare "
+        "where customers say they came from against where money is spent."
+    )
+else:
+    gap = compute_attribution_gap(survey_df, campaigns_df, expenses_df)
+    st.markdown(
+        f"**Attribution gap: {gap['attribution_gap_pct']:.1f}%** of survey "
+        f"responses ({gap['unmatched_responses']} of {gap['total_responses']}) name "
+        "a source with no matching spend channel — for example word of mouth. "
+        "That share is real demand your ad dashboards cannot see."
+    )
+    st.dataframe(
+        gap["table"].style.format(
+            {
+                "survey_share_pct": "{:.1f}%",
+                "spend": "${:,.2f}",
+                "spend_share_pct": "{:.1f}%",
+                "gap_pp": "{:+.1f} pp",
+                "paid_only_survey_share_pct": "{:.1f}%",
+            }
+        ),
+        width="stretch",
+        hide_index=True,
+    )
+    st.caption(
+        "A positive gap means customers mention a source more than its share "
+        "of spend; a negative gap means spend share is larger than its share "
+        "of mentions. Survey share includes word of mouth; the paid-only "
+        "column renormalizes over responses naming a spend channel. Survey "
+        "answers are self-reported and can be biased toward memorable channels."
+    )
+
+    for segment_col, label in [
+        ("language", "Language"),
+        ("age_band", "Age band"),
+        ("zip", "ZIP code"),
+    ]:
+        with st.expander(f"Survey segments by {label}"):
+            breakdown = compute_segment_breakdown(survey_df, segment_col)
+            st.dataframe(breakdown, width="stretch", hide_index=True)
+            if breakdown["small_sample"].any():
+                st.caption(
+                    "Rows marked small_sample have fewer than 10 responses — "
+                    "read them as hints, not findings. Metrics for segments "
+                    "with fewer than 10 responses are suppressed, and small "
+                    "ZIP codes are combined, so no respondent can be singled out."
+                )
