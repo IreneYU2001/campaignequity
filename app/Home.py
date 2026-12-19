@@ -318,6 +318,12 @@ modeled = [f for f in curve_fits if f["status"] == "ok"]
 not_modeled = [f for f in curve_fits if f["status"] != "ok"]
 
 if modeled:
+    st.caption(
+        "**Modeled Scenario:** marginal conversions and ranges in this table "
+        "are modeled estimates from past weekly correlations at each "
+        "channel's historical average spend — not guaranteed results or "
+        "proof of cause and effect. Test small changes before shifting budget."
+    )
     summary_rows = []
     for fit in modeled:
         lo, hi = fit["predicted_range"]
@@ -403,6 +409,7 @@ else:
                 "spend": "${:,.2f}",
                 "spend_share_pct": "{:.1f}%",
                 "gap_pp": "{:+.1f} pp",
+                "paid_only_survey_share_pct": "{:.1f}%",
             }
         ),
         width="stretch",
@@ -411,8 +418,9 @@ else:
     st.caption(
         "A positive gap means customers mention a source more than its share "
         "of spend; a negative gap means spend share is larger than its share "
-        "of mentions. Survey answers are self-reported and can be biased "
-        "toward memorable channels."
+        "of mentions. Survey share includes word of mouth; the paid-only "
+        "column renormalizes over responses naming a spend channel. Survey "
+        "answers are self-reported and can be biased toward memorable channels."
     )
 
     for segment_col, label in [
@@ -427,6 +435,6 @@ else:
                 st.caption(
                     "Rows marked small_sample have fewer than 10 responses — "
                     "read them as hints, not findings. Metrics for segments "
-                    "with fewer than 5 responses are suppressed, and small "
+                    "with fewer than 10 responses are suppressed, and small "
                     "ZIP codes are combined, so no respondent can be singled out."
                 )

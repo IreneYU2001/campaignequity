@@ -15,7 +15,7 @@ SMALL_SAMPLE_N = 10
 # Disclosure floor: below this many responses, segment metrics are
 # suppressed (not just flagged) and small ZIP codes are combined, so a
 # handful of respondents in a neighborhood cannot be singled out.
-SUPPRESS_N = 5
+SUPPRESS_N = 10
 
 
 def _normalize(name: object) -> str:
@@ -60,6 +60,9 @@ def compute_attribution_gap(
 
     rows = []
     unmatched_responses = 0
+    matched_responses = sum(
+        count for key, count in survey_by_key.items() if key in spend_by_channel
+    )
     for key in sorted(set(survey_by_key) | set(spend_by_channel)):
         responses = survey_by_key.get(key, 0)
         spend = spend_by_channel.get(key, 0.0)
@@ -75,6 +78,12 @@ def compute_attribution_gap(
                 "spend": round(spend, 2),
                 "spend_share_pct": round(spend_share * 100, 1),
                 "gap_pp": round((survey_share - spend_share) * 100, 1),
+                # Share among survey responses naming a paid/spend channel
+                # only, so word of mouth in the all-source denominator does
+                # not make every paid channel look under-attributed.
+                "paid_only_survey_share_pct": round(responses / matched_responses * 100, 1)
+                if key in spend_by_channel and matched_responses
+                else None,
                 "has_spend_channel": key in spend_by_channel,
             }
         )

@@ -83,11 +83,18 @@ Planner (Week 5) can move a recommendation from "modeled" to
   is wider than shown. The app therefore also ranges the marginal
   metric itself, and low-signal gating (above) is the main defense
   against over-reading tight intervals.
-- **Disclosure floor.** Segment metrics with fewer than 5 responses
+- **Disclosure floor.** Segment metrics with fewer than 10 responses
   are suppressed (shown as blank, flagged `suppressed`), and ZIP
-  codes with fewer than 5 responses are combined into one row.
-  The n < 10 `small_sample` flag remains as a statistical-noise
-  warning. No cross-tabulations (e.g. language × ZIP) are shown.
+  codes with fewer than 10 responses are combined into one row.
+  No cross-tabulations (e.g. language × ZIP) are shown.
+- **Attribution denominators.** Survey share includes word of mouth
+  and other no-spend sources; the table also shows a paid-only survey
+  share renormalized over responses naming a spend channel, so paid
+  channels are not made to look under-attributed by construction.
+  Channel/source matching is case- and whitespace-normalized exact
+  matching; unmatched survey sources are listed in the table (never
+  silently dropped), which is how alias mismatches (e.g. "IG" vs
+  "Instagram Boost") surface for the owner to fix.
 - **Input guards already in place.** Upload validation rejects
   negative, missing, or non-finite spend/conversions before modeling;
   the curve module additionally clips negatives defensively and
