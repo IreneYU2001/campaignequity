@@ -101,3 +101,29 @@ def test_segment_breakdown_flags_small_samples():
     assert breakdown.loc["Mandarin", "small_sample"] == True  # noqa: E712
     assert breakdown.loc["English", "small_sample"] == False  # noqa: E712
     assert breakdown["responses"].sum() == len(survey)
+
+
+def test_low_signal_flag_and_marginal_range():
+    # Conversions unrelated to spend: curve must be flagged low-signal.
+    campaigns = make_campaigns()
+    rng = np.random.default_rng(3)
+    campaigns["conversions"] = rng.uniform(0, 20, size=len(campaigns)).round(1)
+    fit = fit_channel_response_curves(campaigns, bootstrap_samples=30)[0]
+    assert fit["status"] == "ok"
+    assert fit["low_signal"] is True
+    m_lo, m_hi = fit["marginal_range"]
+    assert m_lo <= fit["marginal_conversions_per_100"] <= m_hi
+    assert fit["bootstrap_fits"] > 0
+
+
+def test_segment_suppression_and_zip_combining():
+    survey = make_survey()
+    survey.loc[0, "language"] = "Mandarin"  # single response
+    breakdown = compute_segment_breakdown(survey, "language").set_index("language")
+    assert breakdown.loc["Mandarin", "suppressed"] == True  # noqa: E712
+    assert pd.isna(breakdown.loc["Mandarin", "avg_would_return"])
+
+    survey.loc[1, "zip"] = "99999"  # single-response ZIP gets combined
+    zip_breakdown = compute_segment_breakdown(survey, "zip")
+    assert "99999" not in set(zip_breakdown["zip"])
+    assert zip_breakdown["responses"].sum() == len(survey)

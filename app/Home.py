@@ -300,9 +300,10 @@ st.divider()
 # Module 4 (Week 3): Insights — response curves and Audience Gap Finder
 st.header("Insights")
 st.warning(
-    "**Modeled Scenario:** the curves and ranges below are estimates from past "
-    "patterns in your own data. They have not been tested as cause and effect, "
-    "so treat them as scenarios to test, not proven results."
+    "**Modeled Scenario:** the curves and ranges below are directional "
+    "estimates from past patterns in your own data — not proof of causation "
+    "and not a guarantee of future results. Treat them as scenarios to "
+    "test, not proven results."
 )
 
 st.subheader("Diminishing-Returns Response Curves")
@@ -320,6 +321,7 @@ if modeled:
     summary_rows = []
     for fit in modeled:
         lo, hi = fit["predicted_range"]
+        m_lo, m_hi = fit["marginal_range"]
         summary_rows.append(
             {
                 "channel": fit["channel"],
@@ -329,7 +331,10 @@ if modeled:
                 "range_low": lo,
                 "range_high": hi,
                 "extra_conversions_per_next_100": fit["marginal_conversions_per_100"],
+                "marginal_range_low": m_lo,
+                "marginal_range_high": m_hi,
                 "fit_r2": fit["r2"],
+                "signal": "low — do not rank" if fit["low_signal"] else "usable",
             }
         )
     st.dataframe(
@@ -340,6 +345,8 @@ if modeled:
                 "range_low": "{:,.1f}",
                 "range_high": "{:,.1f}",
                 "extra_conversions_per_next_100": "{:,.2f}",
+                "marginal_range_low": "{:,.2f}",
+                "marginal_range_high": "{:,.2f}",
                 "fit_r2": "{:.2f}",
             }
         ),
@@ -347,9 +354,10 @@ if modeled:
         hide_index=True,
     )
     st.caption(
-        "Ranges are the middle 80% of 200 bootstrap refits. A low R² means "
-        "spend alone explains little of the ups and downs — trust that "
-        "channel's curve less."
+        "Ranges are the middle 80% of 200 bootstrap refits. Channels marked "
+        "'low — do not rank' (R² below 0.10) explain too little of the ups "
+        "and downs to compare marginal returns; the Week 4 simulator will "
+        "hold their budget rather than reallocate based on a noisy curve."
     )
 
     selected_channel = st.selectbox(
@@ -418,5 +426,7 @@ else:
             if breakdown["small_sample"].any():
                 st.caption(
                     "Rows marked small_sample have fewer than 10 responses — "
-                    "read them as hints, not findings."
+                    "read them as hints, not findings. Metrics for segments "
+                    "with fewer than 5 responses are suppressed, and small "
+                    "ZIP codes are combined, so no respondent can be singled out."
                 )

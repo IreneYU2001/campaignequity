@@ -18,6 +18,10 @@ from scipy.optimize import curve_fit
 MIN_PERIODS = 8
 MIN_SPEND_CV = 0.05  # coefficient of variation; below this spend barely moves
 BOOTSTRAP_SAMPLES = 200
+# Below this R² the curve explains too little to rank channels by marginal
+# return. Week 4's simulator must not base reallocation on low-signal
+# channels; it falls back to holding the current split for them.
+LOW_SIGNAL_R2 = 0.10
 RANDOM_SEED = 20261218
 
 
@@ -46,8 +50,12 @@ def _fit_a(spend: np.ndarray, conversions: np.ndarray) -> Optional[float]:
 def aggregate_channel_periods(campaigns_df: pd.DataFrame) -> pd.DataFrame:
     """Sum campaigns to one spend/conversions row per channel per date."""
     df = campaigns_df.copy()
-    df["spend"] = pd.to_numeric(df["spend"], errors="coerce").fillna(0.0)
-    df["conversions"] = pd.to_numeric(df["conversions"], errors="coerce").fillna(0.0)
+    # Upload validation already rejects negative/non-finite values; clip
+    # defensively so direct callers cannot feed curve_fit invalid inputs.
+    df["spend"] = pd.to_numeric(df["spend"], errors="coerce").fillna(0.0).clip(lower=0.0)
+    df["conversions"] = (
+        pd.to_numeric(df["conversions"], errors="coerce").fillna(0.0).clip(lower=0.0)
+    )
     return (
         df.groupby(["channel", "date"], as_index=False)[["spend", "conversions"]]
         .sum()
@@ -127,16 +135,20 @@ def fit_channel_response_curves(
         # range for predicted conversions at average spend instead of a
         # single precise-looking number.
         boot_predictions = []
+        boot_marginals = []
         n = len(group)
         for _ in range(bootstrap_samples):
             idx = rng.integers(0, n, size=n)
             a_boot = _fit_a(spend[idx], conversions[idx])
             if a_boot is not None:
                 boot_predictions.append(float(_log_response(np.array([avg_spend]), a_boot)[0]))
+                boot_marginals.append(float(a_boot / (1.0 + avg_spend) * 100.0))
         if boot_predictions:
             lo, hi = np.percentile(boot_predictions, [10, 90])
+            m_lo, m_hi = np.percentile(boot_marginals, [10, 90])
         else:
             lo = hi = float(_log_response(np.array([avg_spend]), a)[0])
+            m_lo = m_hi = float(a / (1.0 + avg_spend) * 100.0)
 
         # Marginal conversions from the next $100 at average spend:
         # derivative a / (1 + spend), scaled to $100.
@@ -149,6 +161,9 @@ def fit_channel_response_curves(
             predicted_at_avg_spend=float(_log_response(np.array([avg_spend]), a)[0]),
             predicted_range=(float(lo), float(hi)),
             marginal_conversions_per_100=marginal_per_100,
+            marginal_range=(float(m_lo), float(m_hi)),
+            bootstrap_fits=len(boot_predictions),
+            low_signal=bool(r2 < LOW_SIGNAL_R2),
             observed=group[["date", "spend", "conversions"]].reset_index(drop=True),
             curve=pd.DataFrame(
                 {"spend": curve_spend, "predicted_conversions": _log_response(curve_spend, a)}

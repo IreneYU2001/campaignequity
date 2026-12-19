@@ -12,6 +12,10 @@ from typing import Dict, Optional
 import pandas as pd
 
 SMALL_SAMPLE_N = 10
+# Disclosure floor: below this many responses, segment metrics are
+# suppressed (not just flagged) and small ZIP codes are combined, so a
+# handful of respondents in a neighborhood cannot be singled out.
+SUPPRESS_N = 5
 
 
 def _normalize(name: object) -> str:
@@ -90,6 +94,13 @@ def compute_segment_breakdown(survey_df: pd.DataFrame, segment_col: str) -> pd.D
     """Response count, share, and would-return summary per segment value."""
     df = survey_df.copy()
     df["would_return"] = pd.to_numeric(df["would_return"], errors="coerce")
+    if segment_col == "zip":
+        df[segment_col] = df[segment_col].astype(str)
+        counts = df[segment_col].value_counts()
+        small_zips = counts[counts < SUPPRESS_N].index
+        df.loc[df[segment_col].astype(str).isin(small_zips), segment_col] = (
+            "Other ZIPs (combined, small counts)"
+        )
     total = len(df)
     grouped = df.groupby(df[segment_col].astype(str))
     rows = []
@@ -101,10 +112,13 @@ def compute_segment_breakdown(survey_df: pd.DataFrame, segment_col: str) -> pd.D
                 "responses": n,
                 "share_pct": round(n / total * 100, 1) if total else 0.0,
                 "avg_would_return": round(float(group["would_return"].mean()), 2)
-                if group["would_return"].notna().any()
+                if n >= SUPPRESS_N and group["would_return"].notna().any()
                 else None,
-                "pct_would_return_4plus": round(float((group["would_return"] >= 4).mean() * 100), 1),
+                "pct_would_return_4plus": round(float((group["would_return"] >= 4).mean() * 100), 1)
+                if n >= SUPPRESS_N
+                else None,
                 "small_sample": n < SMALL_SAMPLE_N,
+                "suppressed": n < SUPPRESS_N,
             }
         )
     return (
