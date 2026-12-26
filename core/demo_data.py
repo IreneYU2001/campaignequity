@@ -95,6 +95,23 @@ def generate_nonprofit_demo(output_dir: str = "data/demo/nonprofit", seed: int =
     pd.DataFrame(conversion_rows).to_csv(out / "demo_conversions.csv", index=False)
     pd.DataFrame(survey_rows).to_csv(out / "demo_survey.csv", index=False)
 
+
+def simulator_example() -> pd.DataFrame:
+    """Separate synthetic campaign periods for practicing a budget transfer."""
+    rng = np.random.default_rng(42)
+    weeks = pd.date_range("2026-01-05", periods=24, freq="W-MON")
+    rows = []
+    for channel, average, coefficient in [
+        ("Local search", 100, 7),
+        ("Social ads", 200, 3),
+        ("Display ads", 150, 4),
+    ]:
+        for week, spend in zip(weeks, rng.permutation(np.linspace(50, average * 2 - 50, 24))):
+            conversions = round(coefficient * np.log1p(spend) + rng.normal(0, 1))
+            rows.append((week, channel, round(spend, 2), conversions))
+    return pd.DataFrame(rows, columns=["date", "channel", "spend", "conversions"])
+
+
 if __name__ == "__main__":
     create_upload_templates()
     generate_bakery_demo()

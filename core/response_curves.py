@@ -134,6 +134,7 @@ def fit_channel_response_curves(
         # Bootstrap rows (periods) with replacement and refit, to show a
         # range for predicted conversions at average spend instead of a
         # single precise-looking number.
+        boot_coefficients = []
         boot_predictions = []
         boot_marginals = []
         n = len(group)
@@ -141,6 +142,7 @@ def fit_channel_response_curves(
             idx = rng.integers(0, n, size=n)
             a_boot = _fit_a(spend[idx], conversions[idx])
             if a_boot is not None:
+                boot_coefficients.append(a_boot)
                 boot_predictions.append(float(_log_response(np.array([avg_spend]), a_boot)[0]))
                 boot_marginals.append(float(a_boot / (1.0 + avg_spend) * 100.0))
         if boot_predictions:
@@ -163,6 +165,7 @@ def fit_channel_response_curves(
             marginal_conversions_per_100=marginal_per_100,
             marginal_range=(float(m_lo), float(m_hi)),
             bootstrap_fits=len(boot_predictions),
+            bootstrap_a=tuple(boot_coefficients),
             low_signal=bool(r2 < LOW_SIGNAL_R2),
             observed=group[["date", "spend", "conversions"]].reset_index(drop=True),
             curve=pd.DataFrame(
