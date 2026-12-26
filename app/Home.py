@@ -1,4 +1,4 @@
-"""Main Streamlit application for CampaignEquity (Weeks 1-3)."""
+"""Main Streamlit application for CampaignEquity (Weeks 1-4)."""
 
 from pathlib import Path
 import sys
@@ -10,6 +10,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from app.budget import render_simulator
 from core.audience_gap import compute_attribution_gap, compute_segment_breakdown
 from core.demo_data import generate_bakery_demo, generate_nonprofit_demo
 from core.metrics import compute_campaign_scorecard, compute_channel_scorecard, compute_weekly_trends
@@ -362,7 +363,7 @@ if modeled:
     st.caption(
         "Ranges are the middle 80% of 200 bootstrap refits. Channels marked "
         "'low — do not rank' (R² below 0.10) explain too little of the ups "
-        "and downs to compare marginal returns; the Week 4 simulator will "
+        "and downs to compare marginal returns; the simulator will "
         "hold their budget rather than reallocate based on a noisy curve."
     )
 
@@ -438,3 +439,8 @@ else:
                     "with fewer than 10 responses are suppressed, and small "
                     "ZIP codes are combined, so no respondent can be singled out."
                 )
+
+st.divider()
+# Keep widget state separate for each uploaded file or built-in dataset.
+source_id = up_campaigns.file_id if data_mode.startswith("Upload") else data_mode
+render_simulator(curve_fits, source_id)

@@ -1,4 +1,4 @@
-# Model Notes — Response Curves & Audience Gap (Week 3)
+# Model Notes — Response Curves, Audience Gap & Budget Rescue
 
 ## Honesty guardrail
 
@@ -42,8 +42,8 @@ Planner (Week 5) can move a recommendation from "modeled" to
 - Offline expenses (flyers, radio) are not in the curve fit; they enter
   the scorecard and the attribution gap. Channels with mostly offline
   spend will be under-modeled until expenses carry conversion counts.
-- Extrapolation beyond observed spend is shown only to 125% of the
-  maximum observed period spend and should be read as a scenario.
+- The Insights plot extends to the larger of 125% of maximum spend
+  and 150% of average spend. The simulator stays inside observed limits.
 
 ## Audience Gap Finder (`core/audience_gap.py`)
 
@@ -101,9 +101,50 @@ Planner (Week 5) can move a recommendation from "modeled" to
   reports channels with too few periods, near-flat spend, or zero
   conversions instead of fitting them.
 
-## What Week 4 builds on this
+## Budget Rescue Simulator (Week 4)
 
-The Budget Rescue Simulator will reuse these fitted curves to model
-moving a fixed budget between channels with sliders and a constrained
-optimizer, carrying the same Modeled Scenario badge and bootstrap
-ranges through every output, and honoring the low-signal gate above.
+**Modeled Scenario** estimates come from past campaign patterns. A real
+experiment is needed to establish cause and effect.
+
+### What stays fixed
+
+The starting split uses each channel's average spend per reporting date,
+rounded to cents. It covers campaigns only. Offline expenses and separate
+transactions appear in the scorecard and do not enter these projections.
+Use a consistent reporting interval and include zero-spend periods. A
+missing date is omitted from that channel's mean, which can skew comparisons
+when channels report on different schedules.
+
+Each slider spans that channel's observed minimum to maximum period spend.
+The other sliders absorb a change in display order until they reach their
+limits. Any excess is returned to the edited slider. Integer cents keep the
+total exact. Reset restores the historical split.
+
+Channels with no usable fit, R² below 0.10, or fewer than two successful
+bootstrap refits keep their average spend and conversions. Both original
+demos have only one eligible channel. With fewer than two adjustable
+channels the app explains the hold and offers a separate exercise using
+24 synthetic weeks. The exercise does not change the source data.
+
+### How the suggestion works
+
+SciPy SLSQP maximizes the sum of the fitted log responses under the same
+bounds and fixed total. It starts at the historical split. After rounding
+down, each spare cent goes to the eligible channel with the largest
+incremental gain. The app checks feasibility again and keeps the starting
+split if the rounded result fails to improve the objective. A failed
+optimization leaves the sliders unchanged.
+
+### Reading the ranges
+
+Both columns evaluate the same fitted curves at different spending levels.
+The current column is also a model estimate. Each draw combines one
+independent bootstrap coefficient per eligible channel, plus fixed averages
+for held channels. We use as many draws as the smallest available set of
+successful refits. For each draw, CPA equals fixed spend divided by total
+conversions. If conversions can be zero, CPA is unavailable. Each metric
+shows its own 10th and 90th percentiles.
+
+These ranges describe uncertainty in fitted averages. They omit future
+shocks, shared seasonality across channels, uncertainty in held channels
+and selection of the best split. The suggested split is an idea to test.

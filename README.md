@@ -14,6 +14,14 @@ All uploaded files are processed strictly in memory for the active session and a
 2. **Channel Scorecard** — DuckDB SQL spend, CPC, CVR, CPA, cost per new customer, ROAS, weekly trends.
 3. **Waste Finder** — plain-English flags for underperforming spend.
 4. **Insights** — per-channel diminishing-returns response curves with bootstrap ranges (Modeled Scenario, never proven) and an Audience Gap Finder comparing survey attribution with spend. See [docs/model_notes.md](docs/model_notes.md).
+5. **Budget Rescue Simulator** — move campaign spending within each channel's historical limits and compare projected conversions and cost per acquisition (CPA) with 80% ranges. Every estimate is a **Modeled Scenario** based on past patterns. A real experiment is needed to establish cause and effect.
+
+## Try the simulator
+Scroll to **Budget Rescue Simulator**. Both original demos have just one channel with a usable curve, so the simulator keeps the current split. Turn on **Use a separate synthetic practice example** to try three channels with a fixed $450 weekly budget. Move a slider, choose **Suggest reallocation**, then use **Reset** to restore the starting split. The practice example changes only the simulator.
+
+![Synthetic practice example with fixed spending, slider edits and the suggested split](docs/budget-rescue.gif)
+
+See [the model notes](docs/model_notes.md#budget-rescue-simulator-week-4) for the limits, uncertainty assumptions and data requirements.
 
 ## Core Stack
 - **Frontend & Hosting:** Python, Streamlit, Plotly, Streamlit Community Cloud
